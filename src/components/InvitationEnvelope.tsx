@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { MailOpen, Sparkles } from "lucide-react";
+import { MailOpen } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { INVITATION_DATA } from "@/lib/invitation-data";
 
@@ -329,12 +329,8 @@ export function InvitationEnvelope({ onOpened }: InvitationEnvelopeProps) {
         >
           <MailOpen className="h-[18px] w-[18px] text-champagne transition-transform duration-300 group-hover:-rotate-6" />
           <span>MỞ THIỆP</span>
-          <Sparkles className="h-4 w-4 text-champagne/90 transition-transform duration-300 group-hover:scale-110" />
         </motion.button>
 
-        <p className="mt-3.5 text-[12px] font-medium tracking-[0.03em] text-gold-ink/85 sm:text-[13px]">
-          Chạm vào nút hoặc nơ vàng để mở thiệp
-        </p>
       </motion.div>
     </motion.section>
   );
