@@ -25,28 +25,47 @@ export function InvitationContent() {
         />
       </div>
 
-      {/* Recipient Company Name — Highlighted Luxury Plaque */}
-      <div className="relative mt-4 w-full max-w-[520px] rounded-[6px] border border-champagne/80 bg-gradient-to-b from-[#fffdf4]/95 to-[#f9efd0]/75 px-4 py-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_8px_22px_-12px_rgba(156,112,37,0.3)] sm:px-7 sm:py-5">
+      {/* Recipient Company Name — Highlighted Luxury Engraved Plaque */}
+      <div className="relative mt-4 w-full max-w-[520px] rounded-[6px] border border-gold/60 bg-gradient-to-b from-[#fffef7] via-[#fdf6de]/90 to-[#f7ebc7]/80 px-5 py-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_12px_28px_-14px_rgba(125,87,23,0.34)] sm:px-9 sm:py-7">
+        {/* Inner fine hairline frame */}
         <span
           aria-hidden="true"
-          className="absolute top-1.5 left-1.5 h-2.5 w-2.5 border-t border-l border-gold/80"
+          className="pointer-events-none absolute inset-[6px] rounded-[3px] border border-champagne/75"
         />
         <span
           aria-hidden="true"
-          className="absolute top-1.5 right-1.5 h-2.5 w-2.5 border-t border-r border-gold/80"
+          className="absolute top-[5px] left-[5px] h-2.5 w-2.5 border-t-2 border-l-2 border-gold-dark/80"
         />
         <span
           aria-hidden="true"
-          className="absolute bottom-1.5 left-1.5 h-2.5 w-2.5 border-b border-l border-gold/80"
+          className="absolute top-[5px] right-[5px] h-2.5 w-2.5 border-t-2 border-r-2 border-gold-dark/80"
         />
         <span
           aria-hidden="true"
-          className="absolute right-1.5 bottom-1.5 h-2.5 w-2.5 border-r border-b border-gold/80"
+          className="absolute bottom-[5px] left-[5px] h-2.5 w-2.5 border-b-2 border-l-2 border-gold-dark/80"
+        />
+        <span
+          aria-hidden="true"
+          className="absolute right-[5px] bottom-[5px] h-2.5 w-2.5 border-r-2 border-b-2 border-gold-dark/80"
         />
 
-        <p className="font-sans text-[18px] leading-[1.45] font-bold tracking-[0.02em] text-balance text-charcoal uppercase sm:text-[22px]">
-          <span>CÔNG TY CỔ PHẦN ĐẦU TƯ</span>{" "}
-          <span className="whitespace-nowrap">BBE VIỆT NAM</span>
+        <p className="relative flex flex-col items-center uppercase">
+          <span className="font-sans text-[12px] font-semibold tracking-[0.22em] text-gold-dark sm:text-[13px]">
+            CÔNG TY CỔ PHẦN ĐẦU TƯ
+          </span>
+
+          <span
+            aria-hidden="true"
+            className="my-2.5 flex w-full max-w-[190px] items-center gap-2"
+          >
+            <span className="h-px flex-1 bg-gradient-to-r from-transparent to-gold/75" />
+            <span className="h-1.5 w-1.5 rotate-45 bg-gold" />
+            <span className="h-px flex-1 bg-gradient-to-l from-transparent to-gold/75" />
+          </span>
+
+          <span className="font-serif text-[27px] leading-[1.2] font-bold tracking-[0.07em] whitespace-nowrap text-burgundy sm:text-[34px]">
+            BBE VIỆT NAM
+          </span>
         </p>
       </div>
 

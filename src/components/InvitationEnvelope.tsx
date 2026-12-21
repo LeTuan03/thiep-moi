@@ -311,12 +311,29 @@ export function InvitationEnvelope({ onOpened }: InvitationEnvelopeProps) {
           {INVITATION_DATA.header.greeting}
         </p>
 
-        <h1 className="mt-2 font-sans text-[16px] leading-[1.45] font-bold tracking-[0.02em] text-balance text-burgundy uppercase sm:text-[19px]">
-          <span>CÔNG TY CỔ PHẦN ĐẦU TƯ</span>{" "}
-          <span className="whitespace-nowrap">BBE VIỆT NAM</span>
+        {/* Luxury two-tier engraved nameplate */}
+        <h1 className="mt-3 flex flex-col items-center text-center uppercase">
+          <span className="flex w-full max-w-[300px] items-center gap-2.5">
+            <span className="h-px flex-1 bg-gradient-to-r from-transparent to-gold/70" />
+            <span className="h-1.5 w-1.5 rotate-45 bg-gold" />
+            <span className="h-px flex-1 bg-gradient-to-l from-transparent to-gold/70" />
+          </span>
+
+          <span className="mt-2.5 font-sans text-[11px] font-semibold tracking-[0.22em] text-gold-dark sm:text-[12px]">
+            CÔNG TY CỔ PHẦN ĐẦU TƯ
+          </span>
+          <span className="mt-1 font-serif text-[26px] leading-[1.18] font-bold tracking-[0.06em] whitespace-nowrap text-burgundy drop-shadow-[0_1px_0_rgba(255,251,234,0.9)] sm:text-[31px]">
+            BBE VIỆT NAM
+          </span>
+
+          <span className="mt-2.5 flex w-full max-w-[300px] items-center gap-2.5">
+            <span className="h-px flex-1 bg-gradient-to-r from-transparent to-gold/70" />
+            <span className="h-1.5 w-1.5 rotate-45 bg-gold" />
+            <span className="h-px flex-1 bg-gradient-to-l from-transparent to-gold/70" />
+          </span>
         </h1>
 
-        <p className="mt-1.5 text-[14px] font-medium text-gold-ink sm:text-[15px]">
+        <p className="mt-3 text-[13px] font-medium tracking-[0.02em] text-gold-ink sm:text-[14px]">
           Tiệc tất niên &amp; Lễ tổng kết năm 2026
         </p>
 
