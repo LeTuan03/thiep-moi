@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { INVITATION_DATA } from "@/lib/invitation-data";
+import type { InvitationRecipient } from "@/lib/types";
 import { InvitationHeader } from "./InvitationHeader";
 import { InvitationContent } from "./InvitationContent";
 import { EventInformation } from "./EventInformation";
@@ -11,11 +12,12 @@ import { InvitationFooter } from "./InvitationFooter";
 
 interface InvitationCardProps {
   onReplay: () => void;
+  recipient?: InvitationRecipient;
 }
 
 const LUXURY_EASE = [0.22, 1, 0.36, 1] as const;
 
-export function InvitationCard({ onReplay }: InvitationCardProps) {
+export function InvitationCard({ onReplay, recipient }: InvitationCardProps) {
   return (
     <motion.main
       key="invitation-card-screen"
@@ -101,7 +103,7 @@ export function InvitationCard({ onReplay }: InvitationCardProps) {
             </svg>
 
             <InvitationHeader />
-            <InvitationContent />
+            <InvitationContent recipient={recipient} />
             <EventInformation />
             <EventLocation />
             <InvitationSignature />

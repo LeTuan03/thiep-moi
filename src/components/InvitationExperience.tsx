@@ -5,8 +5,13 @@ import { useState } from "react";
 import { AmbientBackdrop } from "./AmbientBackdrop";
 import { InvitationEnvelope } from "./InvitationEnvelope";
 import { InvitationCard } from "./InvitationCard";
+import type { InvitationRecipient } from "@/lib/types";
 
-export function InvitationExperience() {
+interface InvitationExperienceProps {
+  recipient?: InvitationRecipient;
+}
+
+export function InvitationExperience({ recipient }: InvitationExperienceProps) {
   const [isOpened, setIsOpened] = useState(false);
 
   const handleOpen = () => {
@@ -30,9 +35,17 @@ export function InvitationExperience() {
 
         <AnimatePresence mode="wait">
           {!isOpened ? (
-            <InvitationEnvelope key="envelope" onOpened={handleOpen} />
+            <InvitationEnvelope
+              key="envelope"
+              onOpened={handleOpen}
+              recipient={recipient}
+            />
           ) : (
-            <InvitationCard key="card" onReplay={handleReplay} />
+            <InvitationCard
+              key="card"
+              onReplay={handleReplay}
+              recipient={recipient}
+            />
           )}
         </AnimatePresence>
       </div>

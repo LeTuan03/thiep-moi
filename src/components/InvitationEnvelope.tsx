@@ -4,14 +4,24 @@ import { motion, useReducedMotion } from "framer-motion";
 import { MailOpen } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { INVITATION_DATA } from "@/lib/invitation-data";
+import {
+  getDefaultRecipient,
+  getRecipientDisplayParts,
+} from "@/lib/invitation-helpers";
+import type { InvitationRecipient } from "@/lib/types";
+import { RecipientNameplate } from "./RecipientNameplate";
 
 interface InvitationEnvelopeProps {
   onOpened: () => void;
+  recipient?: InvitationRecipient;
 }
 
 const LUXURY_EASE = [0.22, 1, 0.36, 1] as const;
 
-export function InvitationEnvelope({ onOpened }: InvitationEnvelopeProps) {
+export function InvitationEnvelope({
+  onOpened,
+  recipient = getDefaultRecipient(),
+}: InvitationEnvelopeProps) {
   const prefersReducedMotion = useReducedMotion();
   const [stage, setStage] = useState<"idle" | "bow" | "flap" | "rise">("idle");
   const timersRef = useRef<number[]>([]);
@@ -40,6 +50,8 @@ export function InvitationEnvelope({ onOpened }: InvitationEnvelopeProps) {
 
   const isFlapOpen = stage === "flap" || stage === "rise";
   const isRising = stage === "rise";
+  const { guestLine, guestSubtitle, plaque } =
+    getRecipientDisplayParts(recipient);
 
   return (
     <motion.section
@@ -311,27 +323,33 @@ export function InvitationEnvelope({ onOpened }: InvitationEnvelopeProps) {
           {INVITATION_DATA.header.greeting}
         </p>
 
-        {/* Luxury two-tier engraved nameplate */}
-        <h1 className="mt-3 flex flex-col items-center text-center uppercase">
-          <span className="flex w-full max-w-[300px] items-center gap-2.5">
-            <span className="h-px flex-1 bg-gradient-to-r from-transparent to-gold/70" />
-            <span className="h-1.5 w-1.5 rotate-45 bg-gold" />
-            <span className="h-px flex-1 bg-gradient-to-l from-transparent to-gold/70" />
-          </span>
+        {/* Individual guest name (if any) sits above the company plaque */}
+        {guestLine && plaque ? (
+          <div className="mt-2 flex flex-col items-center">
+            <p className="font-serif text-[21px] leading-tight font-bold tracking-[0.02em] text-balance text-burgundy sm:text-[24px]">
+              {guestLine}
+            </p>
+            {guestSubtitle ? (
+              <p className="mt-0.5 text-[12px] font-medium text-gold-ink/90 sm:text-[13px]">
+                {guestSubtitle}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
 
-          <span className="mt-2.5 font-sans text-[11px] font-semibold tracking-[0.22em] text-gold-dark sm:text-[12px]">
-            CÔNG TY CỔ PHẦN ĐẦU TƯ
-          </span>
-          <span className="mt-1 font-serif text-[26px] leading-[1.18] font-bold tracking-[0.06em] whitespace-nowrap text-burgundy drop-shadow-[0_1px_0_rgba(255,251,234,0.9)] sm:text-[31px]">
-            BBE VIỆT NAM
-          </span>
-
-          <span className="mt-2.5 flex w-full max-w-[300px] items-center gap-2.5">
-            <span className="h-px flex-1 bg-gradient-to-r from-transparent to-gold/70" />
-            <span className="h-1.5 w-1.5 rotate-45 bg-gold" />
-            <span className="h-px flex-1 bg-gradient-to-l from-transparent to-gold/70" />
-          </span>
-        </h1>
+        {/* Luxury two-tier engraved nameplate — reserved for company */}
+        {plaque ? (
+          <RecipientNameplate plaque={plaque} variant="envelope" />
+        ) : (
+          <RecipientNameplate
+            plaque={{
+              prefixLine: recipient.prefixLine,
+              displayName: recipient.displayName,
+              subtitle: guestSubtitle,
+            }}
+            variant="envelope"
+          />
+        )}
 
         <p className="mt-3 text-[13px] font-medium tracking-[0.02em] text-gold-ink sm:text-[14px]">
           Tiệc tất niên &amp; Lễ tổng kết năm 2026
