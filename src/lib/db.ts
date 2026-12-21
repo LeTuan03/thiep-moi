@@ -6,7 +6,8 @@ declare global {
 }
 
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "::1"]);
-
+const tempDB = "postgresql://postgres.hddnqtnbyasjckakyrae:Letuan191003%23%23@aws-0-eu-central-1.pooler.supabase.com:6543/postgres?pgbouncer=true"
+const dbUrl = tempDB
 export class DatabaseNotConfiguredError extends Error {
   constructor() {
     super(
@@ -17,7 +18,7 @@ export class DatabaseNotConfiguredError extends Error {
 }
 
 export function isDatabaseConfigured(): boolean {
-  return Boolean(process.env.DATABASE_URL?.trim());
+  return Boolean(dbUrl || process.env.DATABASE_URL?.trim());
 }
 
 function buildPoolConfig(rawUrl: string): PoolConfig {
@@ -52,7 +53,7 @@ function buildPoolConfig(rawUrl: string): PoolConfig {
 }
 
 export function getPool(): Pool {
-  const databaseUrl = process.env.DATABASE_URL?.trim();
+  const databaseUrl = dbUrl || process.env.DATABASE_URL?.trim();
   if (!databaseUrl) {
     throw new DatabaseNotConfiguredError();
   }
