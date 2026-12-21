@@ -1,0 +1,181 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-cream: #fffbea;
+  --color-cream-deep: #f8f1d4;
+  --color-champagne: #e8c66a;
+  --color-gold: #c99a35;
+  --color-gold-dark: #9c7025;
+  --color-gold-ink: #7d5717;
+  --color-burgundy: #8f2632;
+  --color-burgundy-dark: #6f1a24;
+  --color-charcoal: #2c2418;
+  --font-sans: "Be Vietnam Pro", Arial, sans-serif;
+  --font-serif: "Be Vietnam Pro", Georgia, serif;
+  --font-script: "Dancing Script", cursive;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #fffbea;
+}
+
+body {
+  background-color: #fffbea;
+  color: #2c2418;
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Luxury vertical-ribbed cream paper texture matching PDF Page 2 */
+.paper-texture {
+  background-color: #fffbea;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(232, 198, 106, 0.16) 0%, transparent 58%),
+    radial-gradient(ellipse at 50% 100%, rgba(201, 154, 53, 0.12) 0%, transparent 55%),
+    repeating-linear-gradient(
+      to right,
+      rgba(201, 154, 53, 0.045) 0px,
+      rgba(201, 154, 53, 0.045) 1px,
+      transparent 1px,
+      transparent 6px
+    );
+}
+
+/* Rich ambient page canvas behind the invitation card */
+.ambient-canvas {
+  background-color: #f9f2d8;
+  background-image:
+    radial-gradient(ellipse 75% 45% at 50% 0%, rgba(232, 198, 106, 0.28) 0%, transparent 65%),
+    radial-gradient(ellipse 65% 50% at 50% 100%, rgba(201, 154, 53, 0.18) 0%, transparent 70%),
+    radial-gradient(circle at 12% 35%, rgba(143, 38, 50, 0.045) 0%, transparent 45%),
+    radial-gradient(circle at 88% 65%, rgba(201, 154, 53, 0.09) 0%, transparent 45%);
+}
+
+/* Animated gold foil shimmer for card border */
+@keyframes goldShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.gold-shimmer-border {
+  position: relative;
+}
+
+.gold-shimmer-border::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 2.5px;
+  background: linear-gradient(
+    115deg,
+    #9c7025 0%,
+    #c99a35 20%,
+    #f6e095 45%,
+    #fff7d6 50%,
+    #f6e095 55%,
+    #c99a35 80%,
+    #9c7025 100%
+  );
+  background-size: 260% 100%;
+  animation: goldShimmer 7s linear infinite;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Subtle glossy light sweep across envelope/buttons */
+@keyframes lightSweep {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+  }
+  65%,
+  100% {
+    transform: translateX(260%) skewX(-22deg);
+  }
+}
+
+.envelope-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 251, 234, 0.35) 50%,
+    transparent 100%
+  );
+  animation: lightSweep 5.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.btn-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 245, 210, 0.42) 50%,
+    transparent 100%
+  );
+  transform: translateX(-140%) skewX(-20deg);
+  animation: lightSweep 4.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Soft floating golden dust particles */
+@keyframes floatParticle {
+  0% {
+    transform: translateY(0) translateX(0) scale(0.8);
+    opacity: 0;
+  }
+  18% {
+    opacity: var(--p-opacity, 0.55);
+  }
+  80% {
+    opacity: var(--p-opacity, 0.4);
+  }
+  100% {
+    transform: translateY(-90px) translateX(var(--p-drift, 14px)) scale(1.1);
+    opacity: 0;
+  }
+}
+
+.gold-particle {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #fff8d6 0%, #e8c66a 55%, rgba(201, 154, 53, 0) 100%);
+  animation: floatParticle var(--p-duration, 9s) ease-in-out var(--p-delay, 0s) infinite;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gold-shimmer-border::before,
+  .envelope-sheen::after,
+  .btn-shimmer::after,
+  .gold-particle {
+    animation: none !important;
+  }
+}
+
+/* Elegant metallic gold text gradient */
+.text-gold-metallic {
+  background: linear-gradient(135deg, #9c7025 0%, #c99a35 42%, #8e611c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
