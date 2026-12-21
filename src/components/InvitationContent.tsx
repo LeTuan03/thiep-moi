@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { INVITATION_DATA } from "@/lib/invitation-data";
+import { useSiteSettings } from "./SiteSettingsProvider";
 import {
   getDefaultRecipient,
   getRecipientDisplayParts,
@@ -16,12 +16,15 @@ interface InvitationContentProps {
 const LUXURY_EASE = [0.22, 1, 0.36, 1] as const;
 
 export function InvitationContent({
-  recipient = getDefaultRecipient(),
+  recipient,
 }: InvitationContentProps) {
+  const settings = useSiteSettings();
+  const resolvedRecipient = recipient ?? getDefaultRecipient(settings);
   const { salutation, guestLine, guestSubtitle, plaque } =
-    getRecipientDisplayParts(recipient);
+    getRecipientDisplayParts(resolvedRecipient);
   const invitationLine =
-    recipient.invitationLine.trim() || INVITATION_DATA.recipient.invitationLine;
+    resolvedRecipient.invitationLine.trim() ||
+    settings.defaultRecipient.invitationLine;
 
   return (
     <motion.section

@@ -3,7 +3,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { MailOpen } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
-import { INVITATION_DATA } from "@/lib/invitation-data";
+import { useSiteSettings } from "./SiteSettingsProvider";
 import {
   getDefaultRecipient,
   getRecipientDisplayParts,
@@ -20,8 +20,10 @@ const LUXURY_EASE = [0.22, 1, 0.36, 1] as const;
 
 export function InvitationEnvelope({
   onOpened,
-  recipient = getDefaultRecipient(),
+  recipient,
 }: InvitationEnvelopeProps) {
+  const settings = useSiteSettings();
+  const resolvedRecipient = recipient ?? getDefaultRecipient(settings);
   const prefersReducedMotion = useReducedMotion();
   const [stage, setStage] = useState<"idle" | "bow" | "flap" | "rise">("idle");
   const timersRef = useRef<number[]>([]);
@@ -51,7 +53,7 @@ export function InvitationEnvelope({
   const isFlapOpen = stage === "flap" || stage === "rise";
   const isRising = stage === "rise";
   const { guestLine, guestSubtitle, plaque } =
-    getRecipientDisplayParts(recipient);
+    getRecipientDisplayParts(resolvedRecipient);
 
   return (
     <motion.section
@@ -62,25 +64,33 @@ export function InvitationEnvelope({
       transition={{ duration: 0.65, ease: LUXURY_EASE }}
       className="relative z-10 flex min-h-dvh w-full flex-col items-center justify-center px-4 py-10 sm:px-6"
     >
-      {/* Subtle BIOTECH VET brand crest above the envelope */}
+      {/* Subtle brand crest above the envelope */}
       <motion.div
         initial={{ opacity: 0, y: -12 }}
         animate={{ opacity: isRising ? 0 : 1, y: isRising ? -20 : 0 }}
         transition={{ duration: 0.6, ease: LUXURY_EASE }}
         className="mb-6 flex flex-col items-center text-center sm:mb-8"
       >
-        <img
-          src={INVITATION_DATA.assets.logo}
-          alt="BIOTECH VET - Công ty cổ phần công nghệ sinh học thú y"
-          className="h-11 w-auto object-contain drop-shadow-[0_2px_6px_rgba(156,112,37,0.12)] sm:h-14"
-        />
-        <div className="mt-3 flex items-center gap-3">
-          <span className="h-px w-8 bg-gradient-to-r from-transparent to-gold/70 sm:w-12" />
-          <span className="text-[11px] font-medium tracking-[0.24em] text-gold-dark uppercase sm:text-xs">
-            Thiệp mời điện tử
-          </span>
-          <span className="h-px w-8 bg-gradient-to-l from-transparent to-gold/70 sm:w-12" />
-        </div>
+        {settings.assets.logo ? (
+          <img
+            src={settings.assets.logo}
+            alt={`${settings.organizer.brand} - ${settings.organizer.fullName}`}
+            className="h-11 w-auto object-contain drop-shadow-[0_2px_6px_rgba(156,112,37,0.12)] sm:h-14"
+          />
+        ) : (
+          <p className="font-serif text-[26px] font-bold tracking-[0.08em] text-burgundy sm:text-[30px]">
+            {settings.organizer.brand}
+          </p>
+        )}
+        {settings.header.envelopeBadge ? (
+          <div className="mt-3 flex items-center gap-3">
+            <span className="h-px w-8 bg-gradient-to-r from-transparent to-gold/70 sm:w-12" />
+            <span className="text-[11px] font-medium tracking-[0.24em] text-gold-dark uppercase sm:text-xs">
+              {settings.header.envelopeBadge}
+            </span>
+            <span className="h-px w-8 bg-gradient-to-l from-transparent to-gold/70 sm:w-12" />
+          </div>
+        ) : null}
       </motion.div>
 
       {/* Main Envelope Stage */}
@@ -127,17 +137,27 @@ export function InvitationEnvelope({
           >
             {/* Inner thin frame line */}
             <div className="pointer-events-none absolute inset-[6px] rounded-[2px] border border-champagne/80" />
-            <img
-              src={INVITATION_DATA.assets.thuMoi}
-              alt=""
-              aria-hidden="true"
-              className="h-auto w-[46%] max-w-[165px] object-contain"
-            />
-            <p className="mt-1.5 font-sans text-[12px] font-bold tracking-[0.1em] text-burgundy uppercase sm:text-[13px]">
-              Tiệc tất niên 2026
-            </p>
+            {settings.assets.thuMoi ? (
+              <img
+                src={settings.assets.thuMoi}
+                alt=""
+                aria-hidden="true"
+                className="h-auto w-[46%] max-w-[165px] object-contain"
+              />
+            ) : (
+              <p className="font-script text-[28px] leading-none font-bold text-gold-dark sm:text-[32px]">
+                {settings.header.title}
+              </p>
+            )}
+            {settings.event.shortLabel ? (
+              <p className="mt-1.5 font-sans text-[12px] font-bold tracking-[0.1em] text-burgundy uppercase sm:text-[13px]">
+                {settings.event.shortLabel}
+              </p>
+            ) : null}
             <p className="mt-1 text-[10px] font-semibold tracking-[0.1em] text-gold-dark uppercase sm:text-[11px]">
-              16h45 • 16/01/2027
+              {[settings.event.time, settings.event.shortDate]
+                .filter(Boolean)
+                .join(" • ")}
             </p>
           </motion.div>
 
@@ -195,24 +215,26 @@ export function InvitationEnvelope({
           </div>
 
           {/* Horizontal Gold Ribbon Band across the envelope */}
-          <motion.div
-            aria-hidden="true"
-            initial={false}
-            animate={
-              stage === "idle"
-                ? { opacity: 0.96, scaleX: 1 }
-                : { opacity: 0, scaleX: 1.06 }
-            }
-            transition={{ duration: 0.45, ease: LUXURY_EASE }}
-            className="pointer-events-none absolute inset-x-0 top-[44%] h-[7.5%] overflow-hidden shadow-[0_3px_10px_rgba(125,87,23,0.2)]"
-            style={{ zIndex: 25 }}
-          >
-            <img
-              src={INVITATION_DATA.assets.ribbon}
-              alt=""
-              className="h-full w-full object-cover"
-            />
-          </motion.div>
+          {settings.assets.ribbon ? (
+            <motion.div
+              aria-hidden="true"
+              initial={false}
+              animate={
+                stage === "idle"
+                  ? { opacity: 0.96, scaleX: 1 }
+                  : { opacity: 0, scaleX: 1.06 }
+              }
+              transition={{ duration: 0.45, ease: LUXURY_EASE }}
+              className="pointer-events-none absolute inset-x-0 top-[44%] h-[7.5%] overflow-hidden shadow-[0_3px_10px_rgba(125,87,23,0.2)]"
+              style={{ zIndex: 25 }}
+            >
+              <img
+                src={settings.assets.ribbon}
+                alt=""
+                className="h-full w-full object-cover"
+              />
+            </motion.div>
+          ) : null}
 
           {/* 3D Animated Top Flap */}
           <motion.div
@@ -299,12 +321,18 @@ export function InvitationEnvelope({
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(255,244,196,0.65)_0%,transparent_65%)] opacity-60 transition-opacity duration-300 group-hover:opacity-100"
             />
-            <img
-              src={INVITATION_DATA.assets.bow}
-              alt="Nơ vàng mở thiệp"
-              className="relative h-auto w-full select-none object-contain drop-shadow-[0_6px_14px_rgba(125,87,23,0.34)] transition-transform duration-300 group-hover:scale-105 group-active:scale-95"
-              draggable={false}
-            />
+            {settings.assets.bow ? (
+              <img
+                src={settings.assets.bow}
+                alt="Nơ vàng mở thiệp"
+                className="relative h-auto w-full select-none object-contain drop-shadow-[0_6px_14px_rgba(125,87,23,0.34)] transition-transform duration-300 group-hover:scale-105 group-active:scale-95"
+                draggable={false}
+              />
+            ) : (
+              <span className="relative inline-flex h-14 w-14 items-center justify-center rounded-full border-2 border-champagne bg-gradient-to-b from-[#9e2c39] to-burgundy-dark text-champagne shadow-[0_6px_14px_rgba(125,87,23,0.34)] transition-transform duration-300 group-hover:scale-105">
+                <MailOpen className="h-6 w-6" />
+              </span>
+            )}
           </motion.button>
         </div>
       </div>
@@ -320,7 +348,7 @@ export function InvitationEnvelope({
         className="mt-8 flex max-w-[560px] flex-col items-center px-1 text-center sm:mt-10"
       >
         <p className="font-script text-[34px] leading-tight font-semibold text-gold-dark sm:text-[38px]">
-          {INVITATION_DATA.header.greeting}
+          {settings.header.greeting}
         </p>
 
         {/* Individual guest name (if any) sits above the company plaque */}
@@ -343,17 +371,19 @@ export function InvitationEnvelope({
         ) : (
           <RecipientNameplate
             plaque={{
-              prefixLine: recipient.prefixLine,
-              displayName: recipient.displayName,
+              prefixLine: resolvedRecipient.prefixLine,
+              displayName: resolvedRecipient.displayName,
               subtitle: guestSubtitle,
             }}
             variant="envelope"
           />
         )}
 
-        <p className="mt-3 text-[13px] font-medium tracking-[0.02em] text-gold-ink sm:text-[14px]">
-          Tiệc tất niên &amp; Lễ tổng kết năm 2026
-        </p>
+        {settings.event.displayTitle || settings.event.name ? (
+          <p className="mt-3 text-[13px] font-medium tracking-[0.02em] text-gold-ink sm:text-[14px]">
+            {settings.event.displayTitle || settings.event.name}
+          </p>
+        ) : null}
 
         <motion.button
           type="button"

@@ -13,6 +13,7 @@ import {
   Plus,
   RefreshCw,
   Search,
+  Settings,
   Trash2,
   User,
   UserPlus,
@@ -20,7 +21,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { INVITATION_DATA } from "@/lib/invitation-data";
+import { useSiteSettings } from "@/components/SiteSettingsProvider";
 import {
   buildInvitationShareMessage,
   formatCompanyFullName,
@@ -51,6 +52,7 @@ export function AdminDashboard({
   configuredBaseUrl,
 }: AdminDashboardProps) {
   const router = useRouter();
+  const settings = useSiteSettings();
   const [companies, setCompanies] = useState<CompanyRecord[]>(initialCompanies);
   const [items, setItems] = useState<InvitationRecord[]>(initialItems);
   const [error, setError] = useState<string | null>(initialError);
@@ -394,11 +396,17 @@ export function AdminDashboard({
         {/* Top Header */}
         <header className="paper-texture flex flex-col gap-4 rounded-[10px] border border-gold/60 px-5 py-4 shadow-[0_14px_38px_-18px_rgba(125,87,23,0.28)] sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="flex items-center gap-4">
-            <img
-              src={INVITATION_DATA.assets.logo}
-              alt={INVITATION_DATA.organizer.brand}
-              className="h-9 w-auto shrink-0 object-contain sm:h-10"
-            />
+            {settings.assets.logo ? (
+              <img
+                src={settings.assets.logo}
+                alt={settings.organizer.brand}
+                className="h-9 w-auto shrink-0 object-contain sm:h-10"
+              />
+            ) : (
+              <span className="font-serif text-[18px] font-bold text-burgundy">
+                {settings.organizer.brand}
+              </span>
+            )}
             <div className="border-l border-gold/35 pl-4">
               <h1 className="font-serif text-[20px] leading-tight font-bold text-burgundy sm:text-[22px]">
                 Quản lý thiệp mời
@@ -410,6 +418,13 @@ export function AdminDashboard({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/admin/settings"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-gold/45 bg-white/85 px-3.5 py-2 text-[12.5px] font-medium text-gold-ink transition hover:border-burgundy hover:text-burgundy"
+            >
+              <Settings className="h-3.5 w-3.5" />
+              <span>Cài đặt chung</span>
+            </Link>
             <Link
               href="/"
               target="_blank"
@@ -877,7 +892,8 @@ export function AdminDashboard({
                       const fullName = formatFullRecipientName(item);
                       const shareMessage = buildInvitationShareMessage(
                         item,
-                        url
+                        url,
+                        settings
                       );
                       const linkCopied = copiedKey === `link-${item.id}`;
                       const msgCopied = copiedKey === `msg-${item.id}`;

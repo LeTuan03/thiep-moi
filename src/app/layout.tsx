@@ -1,46 +1,59 @@
 import type { Metadata, Viewport } from "next";
+import { SiteSettingsProvider } from "@/components/SiteSettingsProvider";
+import { getSiteSettings } from "@/lib/site-settings";
+import {
+  formatDefaultRecipientFullName,
+  getSafeOgImageUrl,
+} from "@/lib/site-settings-types";
 import "./globals.css";
 
-const siteTitle = "Thư mời Tiệc tất niên & Lễ tổng kết năm 2026 | BIOTECH VET";
-const siteDescription =
-  "BIOTECH VET trân trọng kính mời CÔNG TY CỔ PHẦN ĐẦU TƯ BBE VIỆT NAM tới tham dự buổi tiệc tất niên & lễ tổng kết tri ân quý khách hàng, đối tác năm 2026 — 16h45, Thứ 7 ngày 16/01/2027 tại Trống Đồng Palace, TTTM Melinh Plaza, Hà Đông, Hà Nội.";
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  const recipientName = formatDefaultRecipientFullName(settings);
+  const siteTitle = `Thư mời ${settings.event.displayTitle || settings.event.name} | ${settings.organizer.brand}`;
+  const siteDescription = `${settings.organizer.brand} trân trọng kính mời ${recipientName} tới tham dự ${settings.event.name} — ${settings.event.time}, ${settings.event.dateText} tại ${settings.location.venueName}, ${settings.location.address}.`;
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+  const ogImage = getSafeOgImageUrl(settings.assets.ogImage);
+  const iconUrl = settings.assets.logo || "/assets/biotech-vet-logo.png";
 
-export const metadata: Metadata = {
-  ...(siteUrl ? { metadataBase: new URL(siteUrl) } : {}),
-  title: siteTitle,
-  description: siteDescription,
-  openGraph: {
+  return {
+    ...(siteUrl ? { metadataBase: new URL(siteUrl) } : {}),
     title: siteTitle,
     description: siteDescription,
-    type: "website",
-    locale: "vi_VN",
-    siteName: "BIOTECH VET",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "Thư mời Tiệc tất niên & Lễ tổng kết năm 2026 — BIOTECH VET kính mời BBE Việt Nam",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: siteTitle,
-    description: siteDescription,
-    images: ["/og-image.png"],
-  },
-  icons: {
-    icon: "/assets/biotech-vet-logo.png",
-    apple: "/assets/biotech-vet-logo.png",
-  },
-  robots: {
-    index: false,
-    follow: false,
-  },
-};
+    openGraph: {
+      title: siteTitle,
+      description: siteDescription,
+      type: "website",
+      locale: "vi_VN",
+      siteName: settings.organizer.brand,
+      images: [
+        {
+          url: ogImage,
+          width: 1200,
+          height: 630,
+          alt: siteTitle,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: siteTitle,
+      description: siteDescription,
+      images: [ogImage],
+    },
+    icons: {
+      icon: iconUrl,
+      apple: iconUrl,
+    },
+    robots: {
+      index: false,
+      follow: false,
+    },
+  };
+}
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -49,11 +62,13 @@ export const viewport: Viewport = {
   themeColor: "#FFFBEA",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const settings = await getSiteSettings();
+
   return (
     <html lang="vi">
       <head>
@@ -69,7 +84,9 @@ export default function RootLayout({
         />
       </head>
       <body className="ambient-canvas min-h-dvh antialiased selection:bg-champagne/40 selection:text-burgundy-dark">
-        {children}
+        <SiteSettingsProvider settings={settings}>
+          {children}
+        </SiteSettingsProvider>
       </body>
     </html>
   );

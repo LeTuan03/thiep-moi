@@ -3,7 +3,7 @@
 import { Building2, Loader2, Plus, User, X } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { RecipientNameplate } from "@/components/RecipientNameplate";
-import { INVITATION_DATA } from "@/lib/invitation-data";
+import { useSiteSettings } from "@/components/SiteSettingsProvider";
 import {
   formatCompanyFullName,
   getRecipientDisplayParts,
@@ -46,6 +46,7 @@ export function InvitationFormModal({
   onSaved,
   onRequestNewCompany,
 }: InvitationFormModalProps) {
+  const settings = useSiteSettings();
   const [companyId, setCompanyId] = useState<string>("");
   const [recipientType, setRecipientType] =
     useState<RecipientType>("individual");
@@ -574,7 +575,7 @@ export function InvitationFormModal({
                   value={invitationLine}
                   onChange={(e) => setInvitationLine(e.target.value)}
                   maxLength={600}
-                  placeholder={INVITATION_DATA.recipient.invitationLine}
+                  placeholder={settings.defaultRecipient.invitationLine}
                   className="w-full resize-none rounded-[6px] border border-gold/50 bg-white/95 px-3.5 py-2 text-[13.5px] leading-relaxed text-charcoal outline-none transition focus:border-burgundy focus:ring-2 focus:ring-burgundy/15"
                 />
               </div>
@@ -628,7 +629,7 @@ export function InvitationFormModal({
                 ) : null}
                 <p className="mt-4 max-w-[280px] text-center text-[12px] leading-relaxed text-gold-ink/90">
                   {invitationLine.trim() ||
-                    INVITATION_DATA.recipient.invitationLine}
+                    settings.defaultRecipient.invitationLine}
                 </p>
               </div>
             </div>

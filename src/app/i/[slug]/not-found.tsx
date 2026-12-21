@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { MailX } from "lucide-react";
-import { INVITATION_DATA } from "@/lib/invitation-data";
+import { getSiteSettings } from "@/lib/site-settings";
 
-export default function InvitationNotFound() {
+export default async function InvitationNotFound() {
+  const settings = await getSiteSettings();
+
   return (
     <main className="flex min-h-dvh w-full items-center justify-center px-4 py-12">
       <div className="paper-texture relative w-full max-w-[480px] rounded-[6px] border-2 border-gold/75 p-8 text-center shadow-[0_24px_60px_-20px_rgba(125,87,23,0.3)] sm:p-10">
@@ -10,11 +12,17 @@ export default function InvitationNotFound() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-[6px] rounded-[3px] border border-champagne/75"
         />
-        <img
-          src={INVITATION_DATA.assets.logo}
-          alt={INVITATION_DATA.organizer.brand}
-          className="relative mx-auto h-11 w-auto object-contain"
-        />
+        {settings.assets.logo ? (
+          <img
+            src={settings.assets.logo}
+            alt={settings.organizer.brand}
+            className="relative mx-auto h-11 w-auto object-contain"
+          />
+        ) : (
+          <p className="relative font-serif text-[22px] font-bold tracking-[0.06em] text-burgundy">
+            {settings.organizer.brand}
+          </p>
+        )}
 
         <div className="relative mx-auto mt-6 flex h-14 w-14 items-center justify-center rounded-full border border-gold/45 bg-cream text-burgundy">
           <MailX className="h-7 w-7" />

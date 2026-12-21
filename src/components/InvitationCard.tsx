@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { INVITATION_DATA } from "@/lib/invitation-data";
+import { useSiteSettings } from "./SiteSettingsProvider";
 import type { InvitationRecipient } from "@/lib/types";
 import { InvitationHeader } from "./InvitationHeader";
 import { InvitationContent } from "./InvitationContent";
@@ -18,6 +18,7 @@ interface InvitationCardProps {
 const LUXURY_EASE = [0.22, 1, 0.36, 1] as const;
 
 export function InvitationCard({ onReplay, recipient }: InvitationCardProps) {
+  const settings = useSiteSettings();
   return (
     <motion.main
       key="invitation-card-screen"
@@ -30,16 +31,23 @@ export function InvitationCard({ onReplay, recipient }: InvitationCardProps) {
       {/* Main Luxury Stationery Card */}
       <article className="gold-shimmer-border paper-texture relative w-full max-w-[680px] overflow-hidden rounded-[6px] shadow-[0_28px_80px_-20px_rgba(125,87,23,0.28),0_10px_30px_-10px_rgba(44,36,24,0.12)]">
         {/* Top metallic gold ribbon edge inspired by PDF Page 1 */}
-        <div
-          aria-hidden="true"
-          className="relative h-3 w-full overflow-hidden sm:h-4"
-        >
-          <img
-            src={INVITATION_DATA.assets.ribbon}
-            alt=""
-            className="h-full w-full object-cover"
+        {settings.assets.ribbon ? (
+          <div
+            aria-hidden="true"
+            className="relative h-3 w-full overflow-hidden sm:h-4"
+          >
+            <img
+              src={settings.assets.ribbon}
+              alt=""
+              className="h-full w-full object-cover"
+            />
+          </div>
+        ) : (
+          <div
+            aria-hidden="true"
+            className="h-3 w-full bg-gradient-to-r from-gold-dark via-champagne to-gold-dark sm:h-4"
           />
-        </div>
+        )}
 
         {/* Inner Double Gold Border Frame */}
         <div className="relative m-3 rounded-[3px] border-2 border-gold/80 p-1.5 sm:m-5 sm:p-2">
@@ -112,16 +120,23 @@ export function InvitationCard({ onReplay, recipient }: InvitationCardProps) {
         </div>
 
         {/* Bottom metallic gold ribbon edge inspired by PDF Page 1 */}
-        <div
-          aria-hidden="true"
-          className="relative h-3 w-full overflow-hidden sm:h-4"
-        >
-          <img
-            src={INVITATION_DATA.assets.ribbon}
-            alt=""
-            className="h-full w-full object-cover"
+        {settings.assets.ribbon ? (
+          <div
+            aria-hidden="true"
+            className="relative h-3 w-full overflow-hidden sm:h-4"
+          >
+            <img
+              src={settings.assets.ribbon}
+              alt=""
+              className="h-full w-full object-cover"
+            />
+          </div>
+        ) : (
+          <div
+            aria-hidden="true"
+            className="h-3 w-full bg-gradient-to-r from-gold-dark via-champagne to-gold-dark sm:h-4"
           />
-        </div>
+        )}
       </article>
     </motion.main>
   );

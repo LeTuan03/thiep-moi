@@ -4,17 +4,20 @@ import { AdminLoginForm } from "@/components/admin/AdminLoginForm";
 import { isAdminAuthConfigured, isAdminAuthenticated } from "@/lib/auth";
 import { listCompanies } from "@/lib/companies";
 import { isDatabaseConfigured } from "@/lib/db";
-import { INVITATION_DATA } from "@/lib/invitation-data";
+import { getSiteSettings } from "@/lib/site-settings";
 import { listInvitations } from "@/lib/invitations";
 import type { CompanyRecord, InvitationRecord } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-export const metadata: Metadata = {
-  title: `Quản trị thiệp mời | ${INVITATION_DATA.organizer.brand}`,
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  return {
+    title: `Quản trị thiệp mời | ${settings.organizer.brand}`,
+    robots: { index: false, follow: false },
+  };
+}
 
 export default async function AdminPage() {
   const authConfigured = isAdminAuthConfigured();

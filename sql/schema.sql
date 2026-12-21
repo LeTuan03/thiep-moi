@@ -38,6 +38,12 @@ CREATE INDEX IF NOT EXISTS idx_invitations_type ON invitations (recipient_type);
 CREATE INDEX IF NOT EXISTS idx_invitations_active ON invitations (is_active);
 CREATE INDEX IF NOT EXISTS idx_invitations_created_at ON invitations (created_at DESC);
 
+CREATE TABLE IF NOT EXISTS site_settings (
+  id SMALLINT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+  settings JSONB NOT NULL DEFAULT '{}'::jsonb,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 -- Dữ liệu mẫu khớp với thiệp hiện tại
 INSERT INTO companies (slug, prefix_line, name)
 VALUES ('bbe-viet-nam', 'CÔNG TY CỔ PHẦN ĐẦU TƯ', 'BBE VIỆT NAM')

@@ -1,4 +1,7 @@
-import { INVITATION_DATA } from "@/lib/invitation-data";
+import {
+  DEFAULT_SITE_SETTINGS,
+  type SiteSettings,
+} from "@/lib/site-settings-types";
 import type {
   CompanyInput,
   CompanyRecord,
@@ -26,17 +29,19 @@ export function isValidSlug(slug: string): boolean {
   return slug.length >= 2 && slug.length <= 120 && SLUG_REGEX.test(slug);
 }
 
-export function getDefaultRecipient(): InvitationRecipient {
+export function getDefaultRecipient(
+  settings: SiteSettings = DEFAULT_SITE_SETTINGS
+): InvitationRecipient {
   return {
     recipientType: "company",
-    salutation: INVITATION_DATA.recipient.salutation,
-    prefixLine: "CÔNG TY CỔ PHẦN ĐẦU TƯ",
-    displayName: "BBE VIỆT NAM",
+    salutation: settings.defaultRecipient.salutation,
+    prefixLine: settings.defaultRecipient.prefixLine,
+    displayName: settings.defaultRecipient.displayName,
     subtitle: "",
     companyPrefixLine: "",
     companyName: "",
     companyDisplayName: "",
-    invitationLine: INVITATION_DATA.recipient.invitationLine,
+    invitationLine: settings.defaultRecipient.invitationLine,
   };
 }
 
@@ -49,7 +54,8 @@ export function formatCompanyFullName(
 }
 
 export function recordToRecipient(
-  record: InvitationRecord
+  record: InvitationRecord,
+  settings: SiteSettings = DEFAULT_SITE_SETTINGS
 ): InvitationRecipient {
   const companyPrefixLine =
     record.recipientType === "individual"
@@ -63,7 +69,8 @@ export function recordToRecipient(
 
   return {
     recipientType: record.recipientType,
-    salutation: record.salutation.trim() || INVITATION_DATA.recipient.salutation,
+    salutation:
+      record.salutation.trim() || settings.defaultRecipient.salutation,
     prefixLine: record.prefixLine.trim(),
     displayName: record.displayName.trim(),
     subtitle: record.subtitle.trim(),
@@ -71,7 +78,7 @@ export function recordToRecipient(
     companyName,
     companyDisplayName: companyFullName,
     invitationLine:
-      record.invitationLine.trim() || INVITATION_DATA.recipient.invitationLine,
+      record.invitationLine.trim() || settings.defaultRecipient.invitationLine,
   };
 }
 
@@ -102,7 +109,7 @@ export function getRecipientDisplayParts(
   >
 ): RecipientDisplayParts {
   const salutation =
-    recipient.salutation.trim() || INVITATION_DATA.recipient.salutation;
+    recipient.salutation.trim() || DEFAULT_SITE_SETTINGS.defaultRecipient.salutation;
   const prefixLine = recipient.prefixLine.trim();
   const displayName = recipient.displayName.trim();
   const subtitle = recipient.subtitle.trim();
@@ -190,7 +197,8 @@ export function buildInvitationShareMessage(
     | "companyPrefixLine"
     | "companyName"
   >,
-  url: string
+  url: string,
+  settings: SiteSettings = DEFAULT_SITE_SETTINGS
 ): string {
   const fullName = formatFullRecipientName(record);
   const salutation = record.salutation.trim() || "Kính mời";
@@ -208,10 +216,10 @@ export function buildInvitationShareMessage(
         : fullName;
 
   return [
-    `${INVITATION_DATA.organizer.brand} — Trân trọng ${salutation.toLowerCase()} ${target}`,
-    `Tới tham dự ${INVITATION_DATA.event.name}.`,
-    `Thời gian: ${INVITATION_DATA.event.time}, ${INVITATION_DATA.event.dateText}.`,
-    `Địa điểm: ${INVITATION_DATA.location.venueName} — ${INVITATION_DATA.location.address}.`,
+    `${settings.organizer.brand} — Trân trọng ${salutation.toLowerCase()} ${target}`,
+    `Tới tham dự ${settings.event.name}.`,
+    `Thời gian: ${settings.event.time}, ${settings.event.dateText}.`,
+    `Địa điểm: ${settings.location.venueName} — ${settings.location.address}.`,
     `Xem thiệp mời tại: ${url}`,
   ].join("\n");
 }

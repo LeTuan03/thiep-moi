@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { InvitationExperience } from "@/components/InvitationExperience";
-import { INVITATION_DATA } from "@/lib/invitation-data";
+import { isDatabaseConfigured } from "@/lib/db";
 import {
   formatFullRecipientName,
   recordToRecipient,
 } from "@/lib/invitation-helpers";
 import { getActiveInvitationBySlug } from "@/lib/invitations";
-import { isDatabaseConfigured } from "@/lib/db";
+import { getSiteSettings } from "@/lib/site-settings";
+import { getSafeOgImageUrl } from "@/lib/site-settings-types";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -31,11 +32,14 @@ export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const record = await loadInvitation(slug);
+  const [record, settings] = await Promise.all([
+    loadInvitation(slug),
+    getSiteSettings(),
+  ]);
 
   if (!record) {
     return {
-      title: `Không tìm thấy thiệp mời | ${INVITATION_DATA.organizer.brand}`,
+      title: `Không tìm thấy thiệp mời | ${settings.organizer.brand}`,
       robots: { index: false, follow: false },
     };
   }
@@ -48,8 +52,9 @@ export async function generateMetadata({
           .join(" ")
       : "";
   const titleTarget = companyFull ? `${fullName} — ${companyFull}` : fullName;
-  const title = `Thư mời ${titleTarget} | ${INVITATION_DATA.organizer.brand}`;
-  const description = `${INVITATION_DATA.organizer.brand} ${record.salutation.toLowerCase()} ${titleTarget} tới tham dự ${INVITATION_DATA.event.name} — ${INVITATION_DATA.event.time}, ${INVITATION_DATA.event.dateText} tại ${INVITATION_DATA.location.venueName}, ${INVITATION_DATA.location.address}.`;
+  const title = `Thư mời ${titleTarget} | ${settings.organizer.brand}`;
+  const description = `${settings.organizer.brand} ${record.salutation.toLowerCase()} ${titleTarget} tới tham dự ${settings.event.name} — ${settings.event.time}, ${settings.event.dateText} tại ${settings.location.venueName}, ${settings.location.address}.`;
+  const ogImage = getSafeOgImageUrl(settings.assets.ogImage);
 
   return {
     title,
@@ -59,10 +64,10 @@ export async function generateMetadata({
       description,
       type: "website",
       locale: "vi_VN",
-      siteName: INVITATION_DATA.organizer.brand,
+      siteName: settings.organizer.brand,
       images: [
         {
-          url: "/og-image.png",
+          url: ogImage,
           width: 1200,
           height: 630,
           alt: title,
@@ -73,7 +78,7 @@ export async function generateMetadata({
       card: "summary_large_image",
       title,
       description,
-      images: ["/og-image.png"],
+      images: [ogImage],
     },
     robots: { index: false, follow: false },
   };
@@ -81,11 +86,14 @@ export async function generateMetadata({
 
 export default async function InvitationBySlugPage({ params }: PageProps) {
   const { slug } = await params;
-  const record = await loadInvitation(slug);
+  const [record, settings] = await Promise.all([
+    loadInvitation(slug),
+    getSiteSettings(),
+  ]);
 
   if (!record) {
     notFound();
   }
 
-  return <InvitationExperience recipient={recordToRecipient(record)} />;
+  return <InvitationExperience recipient={recordToRecipient(record, settings)} />;
 }

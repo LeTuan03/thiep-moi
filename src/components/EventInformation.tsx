@@ -2,11 +2,12 @@
 
 import { motion } from "framer-motion";
 import { CalendarDays, Clock } from "lucide-react";
-import { INVITATION_DATA } from "@/lib/invitation-data";
+import { useSiteSettings } from "./SiteSettingsProvider";
 
 const LUXURY_EASE = [0.22, 1, 0.36, 1] as const;
 
 export function EventInformation() {
+  const settings = useSiteSettings();
   return (
     <motion.section
       initial={{ opacity: 0, y: 22 }}
@@ -16,14 +17,22 @@ export function EventInformation() {
       className="mt-8 flex flex-col items-center text-center sm:mt-10"
       aria-label="Thông tin sự kiện"
     >
-      {/* Original burgundy calligraphic event title from PDF Page 1 */}
+      {/* Event title (calligraphy image or styled text fallback) */}
       <div className="w-full max-w-[300px] sm:max-w-[375px]">
-        <h2 className="sr-only">{INVITATION_DATA.event.name}</h2>
-        <img
-          src={INVITATION_DATA.assets.eventTitle}
-          alt="Tiệc tất niên & Lễ tổng kết năm 2026"
-          className="mx-auto h-auto w-full object-contain drop-shadow-[0_2px_6px_rgba(143,38,50,0.1)]"
-        />
+        {settings.assets.eventTitle ? (
+          <>
+            <h2 className="sr-only">{settings.event.name}</h2>
+            <img
+              src={settings.assets.eventTitle}
+              alt={settings.event.name}
+              className="mx-auto h-auto w-full object-contain drop-shadow-[0_2px_6px_rgba(143,38,50,0.1)]"
+            />
+          </>
+        ) : (
+          <h2 className="font-serif text-[26px] leading-snug font-bold tracking-[0.04em] text-balance text-burgundy uppercase sm:text-[32px]">
+            {settings.event.name}
+          </h2>
+        )}
       </div>
 
       {/* Double-ruled luxury time & date block */}
@@ -37,12 +46,12 @@ export function EventInformation() {
           </div>
 
           <p className="font-sans text-[36px] leading-none font-extrabold tracking-[0.03em] text-burgundy tabular-nums sm:text-[42px]">
-            {INVITATION_DATA.event.time}
+            {settings.event.time}
           </p>
 
           <div className="flex items-center justify-center gap-2 text-[15px] font-semibold text-gold-ink sm:text-[17px]">
             <CalendarDays className="h-[18px] w-[18px] shrink-0 text-gold" />
-            <span>{INVITATION_DATA.event.dateText}.</span>
+            <span>{settings.event.dateText}.</span>
           </div>
         </div>
       </div>

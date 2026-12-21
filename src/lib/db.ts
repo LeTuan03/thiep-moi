@@ -100,6 +100,12 @@ CREATE INDEX IF NOT EXISTS idx_invitations_company_id ON invitations (company_id
 CREATE INDEX IF NOT EXISTS idx_invitations_type ON invitations (recipient_type);
 CREATE INDEX IF NOT EXISTS idx_invitations_active ON invitations (is_active);
 CREATE INDEX IF NOT EXISTS idx_invitations_created_at ON invitations (created_at DESC);
+
+CREATE TABLE IF NOT EXISTS site_settings (
+  id SMALLINT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+  settings JSONB NOT NULL DEFAULT '{}'::jsonb,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
 `;
 
 export async function ensureSchema(): Promise<void> {

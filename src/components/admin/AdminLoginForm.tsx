@@ -3,7 +3,7 @@
 import { AlertTriangle, Eye, EyeOff, Lock, LogIn } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { INVITATION_DATA } from "@/lib/invitation-data";
+import { useSiteSettings } from "@/components/SiteSettingsProvider";
 
 interface AdminLoginFormProps {
   authConfigured: boolean;
@@ -15,6 +15,7 @@ export function AdminLoginForm({
   dbConfigured,
 }: AdminLoginFormProps) {
   const router = useRouter();
+  const settings = useSiteSettings();
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -59,11 +60,17 @@ export function AdminLoginForm({
         />
 
         <div className="relative flex flex-col items-center text-center">
-          <img
-            src={INVITATION_DATA.assets.logo}
-            alt={INVITATION_DATA.organizer.brand}
-            className="h-11 w-auto object-contain"
-          />
+          {settings.assets.logo ? (
+            <img
+              src={settings.assets.logo}
+              alt={settings.organizer.brand}
+              className="h-11 w-auto object-contain"
+            />
+          ) : (
+            <p className="font-serif text-[22px] font-bold text-burgundy">
+              {settings.organizer.brand}
+            </p>
+          )}
 
           <div className="mt-5 flex h-12 w-12 items-center justify-center rounded-full border border-gold/50 bg-cream text-burgundy shadow-sm">
             <Lock className="h-5 w-5" />
