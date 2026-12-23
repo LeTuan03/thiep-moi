@@ -91,9 +91,9 @@ export function RecipientNameplate({
   }
 
   return (
-    <div className="relative mt-4 w-full max-w-[520px] rounded-[6px] border border-gold/60 bg-gradient-to-b from-[#fffef7] via-[#fdf6de]/90 to-[#f7ebc7]/80 px-5 py-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_12px_28px_-14px_rgba(125,87,23,0.34)] sm:px-9 sm:py-7">
+    <div className="relative mt-4 w-full max-w-[520px] px-5 py-6 sm:px-9 sm:py-7">
       {/* Inner fine hairline frame */}
-      <span
+      {/* <span
         aria-hidden="true"
         className="pointer-events-none absolute inset-[6px] rounded-[3px] border border-champagne/75"
       />
@@ -112,7 +112,7 @@ export function RecipientNameplate({
       <span
         aria-hidden="true"
         className="absolute right-[5px] bottom-[5px] h-2.5 w-2.5 border-r-2 border-b-2 border-gold-dark/80"
-      />
+      /> */}
 
       <p className="relative flex flex-col items-center text-center uppercase">
         {prefixLine ? (
